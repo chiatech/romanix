@@ -8,7 +8,6 @@
 <script src="paletizacao.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-<script src="paletizacao.js"></script>
 <style>
   :root {
     --bg: #000000;
@@ -1317,6 +1316,106 @@
   }
   .btn-inspecao:hover { background: #ff6ec7; color: #000; box-shadow: 0 0 10px #ff6ec766; }
 
+  /* ── Passagem de Turno: botões ── */
+  .btn-passagem-geral, .btn-passagem {
+    background: transparent;
+    border: 1px solid #ffe600;
+    border-radius: var(--radius);
+    color: #ffe600;
+    font-family: 'IBM Plex Mono', monospace;
+    cursor: pointer;
+    transition: all .2s;
+    white-space: nowrap;
+  }
+  .btn-passagem-geral { padding: 7px 16px; font-size: 12px; font-weight: 700; }
+  .btn-passagem { padding: 4px 12px; font-size: 11px; }
+  .btn-passagem-geral:hover, .btn-passagem:hover { background: #ffe600; color: #000; box-shadow: 0 0 14px #ffe60066; }
+  body.light-theme .btn-passagem-geral, body.light-theme .btn-passagem { border-color: #b39b00; color: #8a7700; }
+  body.light-theme .btn-passagem-geral:hover, body.light-theme .btn-passagem:hover { background: #b39b00; color: #fff; }
+
+  /* ── Passagem de Turno: documento ── */
+  .pt-page * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .pt-badge {
+    flex: 1; text-align: center;
+    font-size: 12px; font-weight: 900; letter-spacing: 3px; color: #fff;
+  }
+  .pt-turno {
+    display: flex; border: 1px solid #000; border-radius: 3px;
+    margin: 6px 0 4px; overflow: hidden;
+  }
+  .pt-turno-item {
+    flex: 1 1 auto; display: flex; flex-direction: column; gap: 3px;
+    padding: 4px 8px; border-right: 1px solid #ccc;
+  }
+  .pt-turno-item:last-child { border-right: none; }
+  .pt-fill { font-size: 11px; font-weight: 600; letter-spacing: 1px; color: #000; }
+  .pt-opts { display: flex; gap: 10px; }
+  .pt-opt { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; color: #000; }
+  .pt-legend { font-size: 9px; color: #333; margin: 2px 0 8px; font-style: italic; }
+
+  .pt-section { margin-bottom: 10px; break-inside: auto; }
+  .pt-section-title {
+    display: flex; justify-content: space-between; align-items: center;
+    background: #000; color: #fff; padding: 4px 10px;
+    font-size: 11px; font-weight: 900; letter-spacing: 1px;
+    border-radius: 3px 3px 0 0;
+  }
+  .pt-table { width: 100%; border-collapse: collapse; font-family: 'Red Hat Display', sans-serif; }
+  .pt-table thead th {
+    background: #e6e6e6; color: #000; font-size: 8px; font-weight: 800;
+    text-transform: uppercase; letter-spacing: .4px;
+    padding: 4px; border: 1px solid #999; text-align: center;
+  }
+  .pt-table thead tr { border-bottom: 1px solid #999 !important; box-shadow: none !important; background: #e6e6e6; }
+  .pt-table tbody tr { break-inside: avoid; page-break-inside: avoid; }
+  .pt-table tbody tr:nth-child(even) { background: #f7f7f7; }
+  .pt-table tbody td {
+    border: 1px solid #ccc; padding: 4px; vertical-align: middle;
+    color: #000; font-size: 9px; text-align: center;
+  }
+  .pt-mat { font-weight: 900; font-size: 11px !important; }
+  .pt-denom { font-weight: 700; }
+  .pt-fam { font-weight: 600; }
+  .pt-num { font-size: 11px !important; font-weight: 700; }
+  .pt-strong { font-weight: 900; font-size: 13px !important; }
+  .pt-empty { font-style: italic; color: #666 !important; padding: 8px !important; }
+  .pt-boxes { text-align: left !important; }
+  .pt-boxes--single { text-align: center !important; }
+  .pt-box-wrap { display: flex; flex-wrap: wrap; gap: 4px; }
+  .pt-box {
+    position: relative; display: inline-block;
+    width: 20px; height: 20px;
+    border: 1.5px solid #000; border-radius: 3px; background: #fff;
+    flex-shrink: 0;
+  }
+  .pt-box-num {
+    position: absolute; top: 1px; left: 2px;
+    font-size: 6px; font-weight: 700; color: #888; line-height: 1;
+  }
+  .pt-box--lg { width: 24px; height: 24px; }
+  .pt-box--sm { width: 12px; height: 12px; border-width: 1.2px; }
+  .pt-line { border-bottom: 1px solid #ccc; }
+
+  .pt-footer {
+    display: flex; border: 1px solid #000; border-radius: 4px;
+    overflow: hidden; margin-top: 12px; break-inside: avoid; page-break-inside: avoid;
+  }
+  .pt-foot-box { display: flex; flex-direction: column; width: 220px; border-right: 1px solid #000; }
+  .pt-foot-box:last-child { border-right: none; }
+  .pt-foot-box--obs { flex: 1; width: auto; }
+  .pt-foot-title {
+    background: #000; color: #fff; padding: 5px 10px;
+    font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; text-align: center;
+  }
+  .pt-foot-body { flex: 1; min-height: 60px; padding: 6px 10px; }
+  .pt-sign { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 2px; }
+  .pt-sign-line { width: 100%; border-bottom: 1px dashed #000; }
+  .pt-sign span { font-size: 7px; color: #555; text-transform: uppercase; letter-spacing: .4px; }
+  @media print {
+    .pt-badge, .pt-section-title, .pt-foot-title { color: #fff !important; }
+    .pt-section-title, .pt-foot-title { background: #000 !important; }
+  }
+
   /* ── Cursor Neon ── */
   * { cursor: none !important; }
   select, select * { cursor: default !important; }
@@ -1423,6 +1522,7 @@
   <button class="btn-export" id="btn-export">📥 Exportar Excel</button>
   <button class="btn-romaneio-geral" id="btn-romaneio-geral">📋 Romaneio Geral</button>
   <button class="btn-inspecao-geral" id="btn-inspecao-geral">🔍 Inspeção Geral</button>
+  <button class="btn-passagem-geral" id="btn-passagem-geral">🔄 Passagem de Turno Geral</button>
 </div>
 
 <!-- Table -->
@@ -1530,7 +1630,7 @@ const COL = {
   placaComposicao: 'Placa Composição',
   nomeTransportadora: 'Nome Transportadora',
   material:        'Material',
-  denominacao:     'Denominação de item',
+  denominacao:     'Denominação',
   local:           'Local',
   cep:             'Código postal',
 };
@@ -1547,6 +1647,9 @@ const DISPLAY_COLS = [
   { key: 'material',           label: 'Material' },
   { key: 'denominacao',        label: 'Denominação' },
   { key: 'paletizacao',        label: 'Paletização' },
+  { key: 'paletizacaoA',       label: 'Palete A' },
+  { key: 'paletizacaoB',       label: 'Palete B' },
+  { key: 'paletizacaoC',       label: 'Palete C' },
   { key: 'pesoLiquido',        label: 'Peso (t)' },
   { key: 'volumeAcumulado',    label: 'Cubagem da DT' },
   { key: 'qtdeRemessa',        label: 'Pedido Fardos/Caixas' },
@@ -1606,6 +1709,7 @@ document.getElementById('btn-tema').addEventListener('click', () => {
 document.getElementById('btn-export').addEventListener('click', exportarExcel);
 document.getElementById('btn-romaneio-geral').addEventListener('click', gerarRomaneioGeral);
 document.getElementById('btn-inspecao-geral').addEventListener('click', gerarInspecaoGeral);
+document.getElementById('btn-passagem-geral').addEventListener('click', gerarPassagemGeral);
 document.getElementById('tab-embarques').addEventListener('click', () => switchTab('embarques'));
 document.getElementById('tab-indicadores').addEventListener('click', () => switchTab('indicadores'));
 document.getElementById('tab-paletizacao').addEventListener('click', () => switchTab('paletizacao'));
@@ -1738,6 +1842,22 @@ function buildDashboard(rows) {
     return pal > 0 ? pal : '-';
   }
 
+  function getPaletizacaoABC(material, centro) {
+    const matStr = String(material || '').trim().replace(/\.0+$/, '');
+    const matNum = String(parseInt(matStr, 10));
+    const centroStr = String(centro || '').trim();
+    const centros = paletMap.get(matStr) || paletMap.get(matNum);
+    if (!centros) return { A: '-', B: '-', C: '-' };
+    const centroData = centros[centroStr] || centros[String(parseInt(centroStr, 10))];
+    if (!centroData) return { A: '-', B: '-', C: '-' };
+    
+    return {
+      A: centroData.A > 0 ? centroData.A : '-',
+      B: centroData.B > 0 ? centroData.B : '-',
+      C: centroData.C > 0 ? centroData.C : '-'
+    };
+  }
+
   function getPaletizacaoDetailed(material, centro) {
     const matStr = String(material || '').trim().replace(/\.0+$/, '');
     const matNum = String(parseInt(matStr, 10));
@@ -1758,26 +1878,35 @@ function buildDashboard(rows) {
     };
   }
 
-  allGroups = dataRows.map(row => ({
-    centro:             getVal(row, 'centro'),
-    shipmentId:         getVal(row, 'shipmentId'),
-    remessa:            getVal(row, 'remessa'),
-    agendamento:        formatDate(getVal(row, 'agendamento')),
-    nrTransporte:       getVal(row, 'nrTransporte'),
-    material:           getVal(row, 'material'),
-    denominacao:        getVal(row, 'denominacao'),
-    paletizacao:        getPaletizacao(getVal(row, 'material'), getVal(row, 'centro')),
-    paletizacaoDetail:  getPaletizacaoDetailed(getVal(row, 'material'), getVal(row, 'centro')),
-    pesoLiquido:        parseFloat(String(getVal(row, 'pesoLiquido')).replace(',', '.')) / 1000 || 0,
-    volumeAcumulado:    parseFloat(String(getVal(row, 'volumeAcumulado')).replace(',', '.')) || 0,
-    qtdeRemessa:        Number(String(getVal(row, 'qtdeRemessa')).replace(',', '.')) || 0,
-    nomeCliente:        getVal(row, 'nomeCliente'),
-    nomeMotorista:      getVal(row, 'nomeMotorista'),
-    placaSimples:       getVal(row, 'placaSimples'),
-    placaComposicao:    getVal(row, 'placaComposicao'),
-    nomeTransportadora: getVal(row, 'nomeTransportadora'),
-    cep:                getVal(row, 'cep'),
-  }));
+  allGroups = dataRows.map(row => {
+    const mat = getVal(row, 'material');
+    const centro = getVal(row, 'centro');
+    const paletABC = getPaletizacaoABC(mat, centro);
+    
+    return {
+      centro:             centro,
+      shipmentId:         getVal(row, 'shipmentId'),
+      remessa:            getVal(row, 'remessa'),
+      agendamento:        formatDate(getVal(row, 'agendamento')),
+      nrTransporte:       getVal(row, 'nrTransporte'),
+      material:           mat,
+      denominacao:        getVal(row, 'denominacao'),
+      paletizacao:        getPaletizacao(mat, centro),
+      paletizacaoA:       paletABC.A,
+      paletizacaoB:       paletABC.B,
+      paletizacaoC:       paletABC.C,
+      paletizacaoDetail:  getPaletizacaoDetailed(mat, centro),
+      pesoLiquido:        parseFloat(String(getVal(row, 'pesoLiquido')).replace(',', '.')) / 1000 || 0,
+      volumeAcumulado:    parseFloat(String(getVal(row, 'volumeAcumulado')).replace(',', '.')) || 0,
+      qtdeRemessa:        Number(String(getVal(row, 'qtdeRemessa')).replace(',', '.')) || 0,
+      nomeCliente:        getVal(row, 'nomeCliente'),
+      nomeMotorista:      getVal(row, 'nomeMotorista'),
+      placaSimples:       getVal(row, 'placaSimples'),
+      placaComposicao:    getVal(row, 'placaComposicao'),
+      nomeTransportadora: getVal(row, 'nomeTransportadora'),
+      cep:                getVal(row, 'cep'),
+    };
+  });
 
   rawDataRows = dataRows;
 
@@ -2017,6 +2146,10 @@ function renderCell(g, key) {
         </div>
       `;
       return `<td class="mono center-cell">${dropdownHtml}</td>`;
+    case 'paletizacaoA':
+    case 'paletizacaoB':
+    case 'paletizacaoC':
+      return `<td class="mono center-cell">${escHtml(String(g[key]))}</td>`;
     case 'pesoLiquido':
       return `<td class="mono center-cell">${g.pesoLiquido.toFixed(3).replace('.', ',')} t</td>`;
     case 'volumeAcumulado':
@@ -2141,6 +2274,7 @@ function renderCepTables() {
           <span class="cep-card-total">Total: <span>${totalQtde.toLocaleString('pt-BR')}</span></span>
           <button class="btn-romaneio">🖨 Romaneio</button>
           <button class="btn-inspecao">🔍 Inspeção</button>
+          <button class="btn-passagem">🔄 Passagem de Turno</button>
         </div>
       </div>
       <table class="cep-mini-table">
@@ -2151,6 +2285,7 @@ function renderCepTables() {
 
     card.querySelector('.btn-romaneio').addEventListener('click', () => gerarRomaneio(romaneioData));
     card.querySelector('.btn-inspecao').addEventListener('click', () => gerarInspecao(romaneioData));
+    card.querySelector('.btn-passagem').addEventListener('click', () => gerarPassagemTurno(romaneioData));
     container.appendChild(card);
   });
 }
@@ -2438,7 +2573,10 @@ function exportarExcel() {
     { key: 'nrTransporte',       label: 'DT' },
     { key: 'material',           label: 'Material' },
     { key: 'denominacao',        label: 'Denominação' },
-    { key: 'paletizacao',        label: 'Paletização' },
+    { key: 'paletizacao',        label: 'Paletização Ativa' },
+    { key: 'paletizacaoA',       label: 'Palete A' },
+    { key: 'paletizacaoB',       label: 'Palete B' },
+    { key: 'paletizacaoC',       label: 'Palete C' },
     { key: 'pesoLiquido',        label: 'Peso (t)' },
     { key: 'volumeAcumulado',    label: 'Cubagem da DT' },
     { key: 'qtdeRemessa',        label: 'Pedido Fardos/Caixas' },
@@ -2778,6 +2916,152 @@ function gerarRomaneio(d) {
 }
 
 // ════════════════════════════════════════════════
+// PASSAGEM DE TURNO
+// ════════════════════════════════════════════════
+function gerarPassagemTurno(d) {
+  const centro = String(d.centro || '').trim();
+  const paletMap = new Map();
+  const familiaMap = new Map();
+  PALET_DATA.forEach(([mat, , familia, centros]) => {
+    const s = String(mat).trim();
+    const n = String(parseInt(s, 10));
+    const centroData = centros[centro] ?? centros[String(parseInt(centro, 10))];
+    const pref = paletPrefs[s] || paletPrefs[n] || 'A';
+    const pal = centroData ? (centroData[pref] || 0) : 0;
+    paletMap.set(s, pal); paletMap.set(n, pal);
+    familiaMap.set(s, familia || ''); familiaMap.set(n, familia || '');
+  });
+  const lookup = (map, mat, def) => {
+    const s = String(mat).trim().replace(/\.0+$/, '');
+    const n = String(parseInt(s, 10));
+    return map.get(s) ?? map.get(n) ?? def;
+  };
+
+  const rows = d.materials.map(({ mat, denom, qtde }) => {
+    const matStr = String(parseInt(String(mat).trim(), 10)) || String(mat).trim();
+    const pal = lookup(paletMap, mat, 0);
+    const fechados = pal > 0 ? Math.floor(qtde / pal) : 0;
+    const fracoes  = pal > 0 ? qtde % pal : qtde;
+    return { mat: matStr, denom, qtde, pal, fechados, fracoes, familia: lookup(familiaMap, mat, '') };
+  });
+
+  const mono = rows.filter(r => r.fechados > 0);
+  const frac = rows.filter(r => r.fracoes > 0);
+  const totalPaletes = mono.reduce((a, r) => a + r.fechados, 0);
+  const totalFracoes = frac.reduce((a, r) => a + r.fracoes, 0);
+  const totalQtde = d.materials.reduce((a, m) => a + m.qtde, 0);
+  const remessaStr = d.remessas.join(', ') || '—';
+  const esc = v => escHtml(String(v ?? ''));
+
+  const boxes = (n) => Array.from({ length: n }, (_, i) =>
+    `<span class="pt-box"><span class="pt-box-num">${i + 1}</span></span>`).join('');
+
+  const monoRows = mono.length ? mono.map(r => `
+      <tr>
+        <td class="pt-mat">${esc(r.mat)}</td>
+        <td class="pt-denom">${esc(r.denom)}</td>
+        <td class="pt-fam">${esc(r.familia)}</td>
+        <td class="pt-num">${r.pal}</td>
+        <td class="pt-num pt-strong">${r.fechados}</td>
+        <td class="pt-boxes"><div class="pt-box-wrap">${boxes(r.fechados)}</div></td>
+      </tr>`).join('')
+    : `<tr><td colspan="6" class="pt-empty">Nenhum palete fechado neste embarque</td></tr>`;
+
+  const fracRows = frac.length ? frac.map(r => `
+      <tr>
+        <td class="pt-mat">${esc(r.mat)}</td>
+        <td class="pt-denom">${esc(r.denom)}</td>
+        <td class="pt-fam">${esc(r.familia)}</td>
+        <td class="pt-num pt-strong">${r.fracoes}</td>
+        <td class="pt-boxes pt-boxes--single"><span class="pt-box pt-box--lg"></span></td>
+        <td class="pt-line"></td>
+      </tr>`).join('')
+    : `<tr><td colspan="6" class="pt-empty">Nenhuma fração neste embarque</td></tr>`;
+
+  const turnoOpts = ['1º', '2º', '3º'].map(t =>
+    `<span class="pt-opt"><span class="pt-box pt-box--sm"></span>${t}</span>`).join('');
+
+  const content = `
+    <div class="rom-header">
+      <div class="rom-title-row">
+        <div class="rom-logo">🚛 ROMANIX</div>
+        <div class="pt-badge">PASSAGEM DE TURNO</div>
+        <div class="rom-dt">DT: ${esc(d.nrTransporte)}</div>
+      </div>
+      <div class="rom-grid rom-grid--smart">
+        <div class="rom-field rom-field--xs"><span class="rom-label">Centro</span><span class="rom-value">${esc(d.centro)}</span></div>
+        <div class="rom-field rom-field--sm"><span class="rom-label">Shipment</span><span class="rom-value">${esc(d.shipmentId)}</span></div>
+        <div class="rom-field rom-field--sm"><span class="rom-label">Agendamento</span><span class="rom-value">${esc(d.agendamento)}</span></div>
+        <div class="rom-field rom-field--lg"><span class="rom-label">CEP</span><span class="rom-value">${esc(d.cep)}</span></div>
+        <div class="rom-field rom-field--lg"><span class="rom-label">Local</span><span class="rom-value">${esc(d.local)}</span></div>
+        <div class="rom-field rom-field--xl"><span class="rom-label">Remessas (${d.remessas.length})</span><span class="rom-value">${esc(remessaStr)}</span></div>
+        <div class="rom-field rom-field--sm"><span class="rom-label">Total Fardos</span><span class="rom-value rom-value--highlight">${totalQtde.toLocaleString('pt-BR')}</span></div>
+        <div class="rom-field rom-field--lg"><span class="rom-label">Cliente</span><span class="rom-value">${esc(d.nomeCliente)}</span></div>
+      </div>
+      <div class="rom-divider"></div>
+      <div class="rom-grid rom-grid--smart">
+        <div class="rom-field rom-field--md"><span class="rom-label">Motorista</span><span class="rom-value">${esc(d.nomeMotorista)}</span></div>
+        <div class="rom-field rom-field--sm"><span class="rom-label">Placa Cavalo</span><span class="rom-value">${esc(d.placaSimples)}</span></div>
+        <div class="rom-field rom-field--sm"><span class="rom-label">Composição</span><span class="rom-value">${esc(d.placaComposicao)}</span></div>
+        <div class="rom-field rom-field--xl"><span class="rom-label">Transportadora</span><span class="rom-value">${esc(d.nomeTransportadora)}</span></div>
+      </div>
+    </div>
+
+    <div class="pt-turno">
+      <div class="pt-turno-item"><span class="rom-label">Data</span><span class="pt-fill">____/____/______</span></div>
+      <div class="pt-turno-item"><span class="rom-label">Horário</span><span class="pt-fill">____:____</span></div>
+      <div class="pt-turno-item"><span class="rom-label">Turno que entrega</span><span class="pt-opts">${turnoOpts}</span></div>
+      <div class="pt-turno-item"><span class="rom-label">Turno que recebe</span><span class="pt-opts">${turnoOpts}</span></div>
+      <div class="pt-turno-item"><span class="rom-label">Doca</span><span class="pt-fill">______</span></div>
+    </div>
+
+    <div class="pt-legend">Pinte a caixinha de cada palete / fração que <b>já entrou</b> no veículo. Caixinhas em branco = pendente para o próximo turno.</div>
+
+    <div class="pt-section">
+      <div class="pt-section-title"><span>■ MONOPRODUTO — PALETES FECHADOS</span><span>${totalPaletes} palete${totalPaletes !== 1 ? 's' : ''}</span></div>
+      <table class="pt-table">
+        <thead><tr>
+          <th style="width:80px">Material</th><th>Produto (Denominação)</th><th style="width:70px">Família</th>
+          <th style="width:50px">Palet.</th><th style="width:55px">Paletes</th><th style="width:44%">Check — um por palete</th>
+        </tr></thead>
+        <tbody>${monoRows}</tbody>
+      </table>
+    </div>
+
+    <div class="pt-section">
+      <div class="pt-section-title"><span>◧ FRACIONADO — FRAÇÕES</span><span>${totalFracoes.toLocaleString('pt-BR')} fardo${totalFracoes !== 1 ? 's' : ''} em ${frac.length} ite${frac.length !== 1 ? 'ns' : 'm'}</span></div>
+      <table class="pt-table">
+        <thead><tr>
+          <th style="width:80px">Material</th><th>Produto (Denominação)</th><th style="width:70px">Família</th>
+          <th style="width:60px">Fração</th><th style="width:60px">Entrou?</th><th style="width:22%">Qtde carregada / Obs.</th>
+        </tr></thead>
+        <tbody>${fracRows}</tbody>
+      </table>
+    </div>
+
+    <div class="pt-footer">
+      <div class="pt-foot-box pt-foot-box--obs">
+        <div class="pt-foot-title">Pendências / Observações</div>
+        <div class="pt-foot-body"></div>
+      </div>
+      <div class="pt-foot-box">
+        <div class="pt-foot-title">Entregue por</div>
+        <div class="pt-foot-body pt-sign"><div class="pt-sign-line"></div><span>Nome / Assinatura</span></div>
+      </div>
+      <div class="pt-foot-box">
+        <div class="pt-foot-title">Recebido por</div>
+        <div class="pt-foot-body pt-sign"><div class="pt-sign-line"></div><span>Nome / Assinatura</span></div>
+      </div>
+    </div>`;
+
+  document.getElementById('romaneio-title').textContent =
+    `Passagem de Turno — DT ${d.nrTransporte} / CEP ${d.cep}`;
+  document.getElementById('romaneio-content').innerHTML = `<div class="rom-page pt-page">${content}</div>`;
+  document.getElementById('romaneio-modal').classList.add('open');
+  document.getElementById('romaneio-modal').scrollTop = 0;
+}
+
+// ════════════════════════════════════════════════
 // CURSOR NEON + PARTÍCULAS
 // ════════════════════════════════════════════════
 (function() {
@@ -3004,8 +3288,7 @@ function renderIndicadores() {
   });
 }
 
-function gerarRomaneioGeral() {
-  if (!rawDataRows.length) return;
+function montarDadosGerais() {
 
   // Consolidar materiais de TODAS as linhas (sem filtro de CEP)
   const matMap   = new Map();
@@ -3034,7 +3317,7 @@ function gerarRomaneioGeral() {
     .sort((a, b) => b[1] - a[1])
     .map(([mat, qtde]) => ({ mat, denom: denomMap.get(mat) || '', qtde }));
 
-  gerarRomaneio({
+  return ({
     cep:                ceps.join(', ') || '—',
     local:              locais.join(', ') || '—',
     centro:             g('centro'),
@@ -3052,6 +3335,16 @@ function gerarRomaneioGeral() {
     totalQtde,
     materials,
   });
+}
+
+function gerarRomaneioGeral() {
+  if (!rawDataRows.length) return;
+  gerarRomaneio(montarDadosGerais());
+}
+
+function gerarPassagemGeral() {
+  if (!rawDataRows.length) return;
+  gerarPassagemTurno(montarDadosGerais());
 }
 
 function gerarInspecaoGeral() {
