@@ -1395,6 +1395,21 @@
   .pt-box--lg { width: 24px; height: 24px; }
   .pt-box--sm { width: 12px; height: 12px; border-width: 1.2px; }
   .pt-line { border-bottom: 1px solid #ccc; }
+  .pt-fill-cell { padding: 6px 10px !important; }
+  .pt-de { display: inline-flex; align-items: flex-end; gap: 6px; white-space: nowrap; }
+  .pt-de-blank {
+    display: inline-block; width: 46px; height: 20px;
+    border: 1.5px solid #000; border-radius: 3px; background: #fff;
+  }
+  .pt-de-txt { font-size: 10px; font-weight: 600; color: #000; padding-bottom: 2px; }
+  .pt-de-txt b { font-size: 13px; font-weight: 900; }
+  .pt-total-fill .pt-de-blank { border-color: #fff; background: transparent; width: 40px; height: 16px; }
+  .pt-total-fill .pt-de-txt { color: #fff; font-size: 10px; letter-spacing: .5px; padding-bottom: 0; }
+  .pt-total-fill .pt-de-txt b { font-size: 12px; }
+  @media print {
+    .pt-total-fill .pt-de-txt { color: #fff !important; }
+    .pt-total-fill .pt-de-blank { border-color: #fff !important; }
+  }
 
   .pt-footer {
     display: flex; border: 1px solid #000; border-radius: 4px;
@@ -2922,7 +2937,8 @@ function gerarPassagemTurno(d) {
   const centro = String(d.centro || '').trim();
   const paletMap = new Map();
   const familiaMap = new Map();
-  PALET_DATA.forEach(([mat, , familia, centros]) => {
+  const prodMap = new Map();
+  PALET_DATA.forEach(([mat, prod, familia, centros]) => {
     const s = String(mat).trim();
     const n = String(parseInt(s, 10));
     const centroData = centros[centro] ?? centros[String(parseInt(centro, 10))];
@@ -2930,6 +2946,7 @@ function gerarPassagemTurno(d) {
     const pal = centroData ? (centroData[pref] || 0) : 0;
     paletMap.set(s, pal); paletMap.set(n, pal);
     familiaMap.set(s, familia || ''); familiaMap.set(n, familia || '');
+    prodMap.set(s, prod || ''); prodMap.set(n, prod || '');
   });
   const lookup = (map, mat, def) => {
     const s = String(mat).trim().replace(/\.0+$/, '');
@@ -2942,7 +2959,8 @@ function gerarPassagemTurno(d) {
     const pal = lookup(paletMap, mat, 0);
     const fechados = pal > 0 ? Math.floor(qtde / pal) : 0;
     const fracoes  = pal > 0 ? qtde % pal : qtde;
-    return { mat: matStr, denom, qtde, pal, fechados, fracoes, familia: lookup(familiaMap, mat, '') };
+    const nome = String(denom || '').trim() || lookup(prodMap, mat, '') || '—';
+    return { mat: matStr, denom: nome, qtde, pal, fechados, fracoes, familia: lookup(familiaMap, mat, '') };
   });
 
   const mono = rows.filter(r => r.fechados > 0);
@@ -2953,8 +2971,9 @@ function gerarPassagemTurno(d) {
   const remessaStr = d.remessas.join(', ') || '—';
   const esc = v => escHtml(String(v ?? ''));
 
-  const boxes = (n) => Array.from({ length: n }, (_, i) =>
-    `<span class="pt-box"><span class="pt-box-num">${i + 1}</span></span>`).join('');
+  // Campo "____ de N <unidade>" para preenchimento numérico
+  const deTotal = (n, unid) =>
+    `<span class="pt-de"><span class="pt-de-blank"></span><span class="pt-de-txt">de <b>${n.toLocaleString('pt-BR')}</b> ${unid}</span></span>`;
 
   const monoRows = mono.length ? mono.map(r => `
       <tr>
@@ -2962,23 +2981,21 @@ function gerarPassagemTurno(d) {
         <td class="pt-denom">${esc(r.denom)}</td>
         <td class="pt-fam">${esc(r.familia)}</td>
         <td class="pt-num">${r.pal}</td>
-        <td class="pt-num pt-strong">${r.fechados}</td>
-        <td class="pt-boxes"><div class="pt-box-wrap">${boxes(r.fechados)}</div></td>
+        <td class="pt-fill-cell">${deTotal(r.fechados, r.fechados === 1 ? 'palete fechado' : 'paletes fechados')}</td>
       </tr>`).join('')
-    : `<tr><td colspan="6" class="pt-empty">Nenhum palete fechado neste embarque</td></tr>`;
+    : `<tr><td colspan="5" class="pt-empty">Nenhum palete fechado neste embarque</td></tr>`;
 
   const fracRows = frac.length ? frac.map(r => `
       <tr>
         <td class="pt-mat">${esc(r.mat)}</td>
         <td class="pt-denom">${esc(r.denom)}</td>
         <td class="pt-fam">${esc(r.familia)}</td>
-        <td class="pt-num pt-strong">${r.fracoes}</td>
-        <td class="pt-boxes pt-boxes--single"><span class="pt-box pt-box--lg"></span></td>
+        <td class="pt-fill-cell">${deTotal(r.fracoes, r.fracoes === 1 ? 'fardo' : 'fardos')}</td>
         <td class="pt-line"></td>
       </tr>`).join('')
-    : `<tr><td colspan="6" class="pt-empty">Nenhuma fração neste embarque</td></tr>`;
+    : `<tr><td colspan="5" class="pt-empty">Nenhuma fração neste embarque</td></tr>`;
 
-  const turnoOpts = ['1º', '2º', '3º'].map(t =>
+  const letraOpts = ['A', 'B', 'C', 'D', 'E'].map(t =>
     `<span class="pt-opt"><span class="pt-box pt-box--sm"></span>${t}</span>`).join('');
 
   const content = `
@@ -3010,30 +3027,31 @@ function gerarPassagemTurno(d) {
     <div class="pt-turno">
       <div class="pt-turno-item"><span class="rom-label">Data</span><span class="pt-fill">____/____/______</span></div>
       <div class="pt-turno-item"><span class="rom-label">Horário</span><span class="pt-fill">____:____</span></div>
-      <div class="pt-turno-item"><span class="rom-label">Turno que entrega</span><span class="pt-opts">${turnoOpts}</span></div>
-      <div class="pt-turno-item"><span class="rom-label">Turno que recebe</span><span class="pt-opts">${turnoOpts}</span></div>
-      <div class="pt-turno-item"><span class="rom-label">Doca</span><span class="pt-fill">______</span></div>
+      <div class="pt-turno-item"><span class="rom-label">Letra que entrega</span><span class="pt-opts">${letraOpts}</span></div>
+      <div class="pt-turno-item"><span class="rom-label">Letra que recebe</span><span class="pt-opts">${letraOpts}</span></div>
+      <div class="pt-turno-item"><span class="rom-label">Doca 1</span><span class="pt-fill">______</span></div>
+      <div class="pt-turno-item"><span class="rom-label">Doca 2</span><span class="pt-fill">______</span></div>
     </div>
 
-    <div class="pt-legend">Pinte a caixinha de cada palete / fração que <b>já entrou</b> no veículo. Caixinhas em branco = pendente para o próximo turno.</div>
+    <div class="pt-legend">Preencha quantos paletes / fardos de cada material <b>já entraram</b> no veículo. O que faltar fica pendente para a próxima letra.</div>
 
     <div class="pt-section">
-      <div class="pt-section-title"><span>■ MONOPRODUTO — PALETES FECHADOS</span><span>${totalPaletes} palete${totalPaletes !== 1 ? 's' : ''}</span></div>
+      <div class="pt-section-title"><span>■ PALETES FECHADOS</span><span class="pt-total-fill">${deTotal(totalPaletes, totalPaletes === 1 ? 'palete fechado' : 'paletes fechados')}</span></div>
       <table class="pt-table">
         <thead><tr>
           <th style="width:80px">Material</th><th>Produto (Denominação)</th><th style="width:70px">Família</th>
-          <th style="width:50px">Palet.</th><th style="width:55px">Paletes</th><th style="width:44%">Check — um por palete</th>
+          <th style="width:50px">Palet.</th><th style="width:250px">Carregado</th>
         </tr></thead>
         <tbody>${monoRows}</tbody>
       </table>
     </div>
 
     <div class="pt-section">
-      <div class="pt-section-title"><span>◧ FRACIONADO — FRAÇÕES</span><span>${totalFracoes.toLocaleString('pt-BR')} fardo${totalFracoes !== 1 ? 's' : ''} em ${frac.length} ite${frac.length !== 1 ? 'ns' : 'm'}</span></div>
+      <div class="pt-section-title"><span>◧ FRACIONADO</span><span class="pt-total-fill">${deTotal(totalFracoes, totalFracoes === 1 ? 'fardo' : 'fardos')}</span></div>
       <table class="pt-table">
         <thead><tr>
           <th style="width:80px">Material</th><th>Produto (Denominação)</th><th style="width:70px">Família</th>
-          <th style="width:60px">Fração</th><th style="width:60px">Entrou?</th><th style="width:22%">Qtde carregada / Obs.</th>
+          <th style="width:250px">Carregado</th><th style="width:18%">Obs.</th>
         </tr></thead>
         <tbody>${fracRows}</tbody>
       </table>
